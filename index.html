@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#140e0b" />
+  <title>Dungeon Crusher — Tasukete Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%239d1e18' stroke='%23e3a83b' stroke-width='3'/%3E%3Cpath d='M16 7l3 6 6 1-4.5 4.2 1.1 6.3L16 21.5 10.4 24.5l1.1-6.3L7 14l6-1z' fill='%23ffe799'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Philosopher:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main id="game-viewport" class="game-viewport" aria-label="Dungeon Crusher Speelscherm">
+      <!-- Achtergrondlagen voor de 4 kerkers -->
+      <div class="biome-layer">
+        <div id="biome-bg" class="biome-bg biome-lava"></div>
+        <div id="biome-vignette" class="biome-vignette"></div>
+      </div>
+
+      <!-- Korte zwarte flits bij kerker/level-overgang -->
+      <div id="stage-fade" class="stage-fade"></div>
+
+      <!-- Bovenste Dungeon Crusher HUD -->
+      <header class="hud-top-bar">
+        <button id="btn-fullscreen" class="dc-corner-btn dc-corner-tl" type="button" title="Volledig scherm">
+          <svg viewBox="0 0 24 24" class="dc-icon-svg" aria-hidden="true">
+            <path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <div class="dc-status-plaque">
+          <div class="plaque-rivet rivet-tl"></div>
+          <div class="plaque-rivet rivet-tr"></div>
+          <div class="plaque-rivet rivet-bl"></div>
+          <div class="plaque-rivet rivet-br"></div>
+
+          <div class="plaque-stats-row">
+            <div class="click-power-stat" title="Klikschade">
+              <svg viewBox="0 0 32 32" class="fist-icon" aria-hidden="true">
+                <defs>
+                  <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffe799" />
+                    <stop offset="48%" stop-color="#e3a83b" />
+                    <stop offset="100%" stop-color="#8e5812" />
+                  </linearGradient>
+                  <linearGradient id="crimsonGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff5a4e" />
+                    <stop offset="55%" stop-color="#c31c15" />
+                    <stop offset="100%" stop-color="#6e0906" />
+                  </linearGradient>
+                </defs>
+                <path d="M9 11c0-1.7 1.3-3 3-3h1.2c.7 0 1.3.3 1.8.8.5-.5 1.1-.8 1.8-.8h.7c.8 0 1.5.4 2 .9.4-.3.9-.5 1.5-.5 1.5 0 2.7 1.2 2.7 2.7v5.4c0 3.7-2.6 6.8-6.2 7.4L17 27H11l-.6-3.2C8.3 22.6 7 20.3 7 17.7V14c0-1.5 1-2.7 2-3z" fill="url(#goldGrad)" stroke="#321b05" stroke-width="1.8" />
+                <path d="M10 14.5h11M13.5 8.5v5.5M17.2 8.5v5.5M20.5 9v5" stroke="#4a2908" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span id="hud-click-damage" class="stat-value">1</span>
+            </div>
+          </div>
+
+          <div class="plaque-divider"></div>
+
+          <div id="hud-level-text" class="plaque-level-text">Level 0</div>
+
+          <div class="plaque-progress-row">
+            <div id="hud-monster-counter" class="monster-counter">
+              <svg viewBox="0 0 24 24" class="skull-icon" aria-hidden="true">
+                <path d="M12 2C7.3 2 4 5.2 4 9.5c0 2.6 1.2 4.7 3.1 6v2.7c0 .9.7 1.6 1.6 1.6h6.6c.9 0 1.6-.7 1.6-1.6v-2.7c1.9-1.3 3.1-3.4 3.1-6C20 5.2 16.7 2 12 2z" fill="#dfd6c7" stroke="#231915" stroke-width="1.6" />
+                <circle cx="9.2" cy="10.2" r="2" fill="#231915" />
+                <circle cx="14.8" cy="10.2" r="2" fill="#231915" />
+                <path d="M11 13.5l1-1.6 1 1.6h-2zM10 17v2.4M12 17v2.4M14 17v2.4" stroke="#231915" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              <span id="hud-kill-text">0 / 3</span>
+            </div>
+
+            <div id="hud-boss-timer" class="boss-timer hidden">
+              <svg viewBox="0 0 24 24" class="timer-icon" aria-hidden="true">
+                <circle cx="12" cy="13" r="8" fill="#dfd6c7" stroke="#231915" stroke-width="1.8" />
+                <path d="M9.5 2.5h5M12 2.5v2.5M12 13l3.5-2.5" stroke="#231915" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span id="hud-timer-text">30.0 sec.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechtsboven hoekknop: schakelt geluid aan/uit met het kist-icoon -->
+        <button id="btn-sound-toggle" class="dc-corner-btn dc-corner-tr dc-red-slot" type="button" title="Geluid aan/uit">
+          <svg viewBox="0 0 32 32" class="chest-mini-svg" aria-hidden="true">
+            <rect x="5" y="12" width="22" height="14" rx="2.5" fill="#7c3f18" stroke="#2a1205" stroke-width="1.8" />
+            <path d="M4.5 13C4.5 9.5 8 7 16 7s11.5 2.5 11.5 6H4.5z" fill="#a85723" stroke="#2a1205" stroke-width="1.8" />
+            <rect x="5" y="12" width="22" height="3" fill="url(#goldGrad)" />
+            <rect x="13.5" y="11" width="5" height="6.5" rx="1" fill="url(#goldGrad)" stroke="#3a1e05" stroke-width="1.2" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Linker sfeer-icoontjes -->
+      <aside class="dc-left-widgets" aria-hidden="true">
+        <div class="dc-side-widget">
+          <div class="widget-book">
+            <svg viewBox="0 0 36 36">
+              <path d="M7 7.5C7 5.6 8.6 4 10.5 4H27c1.1 0 2 .9 2 2v22c0 1.1-.9 2-2 2H10.5C8.6 30 7 28.4 7 26.5v-19z" fill="#9c5a25" stroke="#2b1406" stroke-width="2" />
+              <path d="M10.5 24H28v4H10.5c-1.4 0-2.5-1.1-2.5-2s1.1-2 2.5-2z" fill="#e9dcc2" stroke="#2b1406" stroke-width="1.5" />
+              <path d="M12 4v20" stroke="#5d3110" stroke-width="2" />
+              <circle cx="19.5" cy="13.5" r="3.5" fill="url(#goldGrad)" />
+            </svg>
+          </div>
+        </div>
+        <div class="dc-side-widget">
+          <div class="widget-coin">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="17" r="11.5" fill="url(#goldGrad)" stroke="#3b2106" stroke-width="2" />
+              <circle cx="18" cy="17" r="8" fill="none" stroke="#8b5311" stroke-width="1.5" stroke-dasharray="3 2" />
+              <path d="M18 11.5l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff2b8" />
+            </svg>
+            <span class="widget-label">Events</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Gevechtspodium -->
+      <section id="battle-stage" class="battle-stage">
+        <div id="boss-splash" class="boss-splash hidden" aria-hidden="true">
+          <div class="boss-emblem">
+            <span class="boss-emblem-text">BOSS</span>
+          </div>
+        </div>
+
+        <div class="stage-actors">
+          <div class="corpse-layer" aria-hidden="true">
+            <img id="corpse-pool-0" src="assets/monster_goblin.png" alt="" class="corpse-pool-img" draggable="false" />
+            <img id="corpse-pool-1" src="assets/monster_goblin.png" alt="" class="corpse-pool-img" draggable="false" />
+          </div>
+
+          <div id="active-actor" class="actor-slot actor-center">
+            <div id="boss-aura" class="boss-aura hidden"></div>
+            <div class="ground-shadow"></div>
+            <img id="active-sprite" src="assets/monster_goblin.png" alt="Monster" class="monster-sprite" draggable="false" />
+          </div>
+
+          <div id="queue-actor" class="actor-slot actor-queue">
+            <div class="ground-shadow shadow-small"></div>
+            <img id="queue-sprite" src="assets/monster_goblin.png" alt="" class="monster-sprite queue-sprite" draggable="false" />
+          </div>
+        </div>
+
+        <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+        <div id="enemy-hud" class="enemy-hud">
+          <div id="enemy-name" class="enemy-name">Goblin Sneak</div>
+          <div class="dc-hp-bar">
+            <div class="hp-cap hp-cap-left"></div>
+            <div class="hp-track">
+              <div id="enemy-hp-fill" class="hp-fill" style="width: 100%;"></div>
+              <span id="enemy-hp-text" class="hp-text">1</span>
+            </div>
+            <div class="hp-cap hp-cap-right"></div>
+          </div>
+        </div>
+
+        <!-- Knipoog-melding tijdens het onwinbare Secret Level 4000 -->
+        <div id="secret4000-banner" class="secret4000-banner hidden">
+          <span id="secret4000-hint">Nog maar 2.999.985 tikken te gaan...</span>
+          <button id="btn-reopen-gift" type="button" class="secret4000-gift-btn">Bekijk cadeau</button>
+        </div>
+      </section>
+
+      <!-- LEVEL 38 BEREIKT POP-UP -->
+      <div id="level38-modal-overlay" class="dc-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="level38-modal-title">
+        <div class="dc-parchment-card">
+          <div class="parchment-chest-crest">
+            <img src="assets/icon_shard_chest.png" alt="" class="parchment-chest-img" draggable="false" />
+          </div>
+
+          <h2 id="level38-modal-title" class="parchment-title">Level 38 Reached!</h2>
+
+          <div class="parchment-icon-showcase">
+            <div class="shard-glow-ring"></div>
+            <img src="assets/icon_shard_cluster.png" alt="Cache of Shards" class="parchment-shard-img" draggable="false" />
+            <span class="pack-count-badge">1x Special Pack</span>
+          </div>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <p class="parchment-message">
+            Well fought, <strong>Tasukete</strong>!<br />
+            You reached <strong>Level 38</strong> and unlocked a chance to win a <strong>Secret Santa Gift</strong>!
+          </p>
+
+          <div class="dc-parchment-bar">
+            <div class="pbar-cap pbar-cap-left"></div>
+            <div class="pbar-track">
+              <div class="pbar-fill" style="width: 100%;"></div>
+              <span class="pbar-text">38 / 38</span>
+            </div>
+            <div class="pbar-cap pbar-cap-right"></div>
+          </div>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <button id="btn-open-pack-screen" type="button" class="dc-parchment-red-btn">
+            Open
+          </button>
+        </div>
+      </div>
+
+      <!-- CACHE OF SHARDS PAK-OPENING SCHERM -->
+      <div id="cache-screen-overlay" class="cache-screen-overlay hidden" role="dialog" aria-modal="true" aria-label="Cache of Shards">
+        <div class="cache-window">
+          <div class="cache-ribbon-wrap">
+            <div class="cache-ribbon">
+              <span class="cache-ribbon-text">CACHE OF SHARDS</span>
+            </div>
+          </div>
+
+          <div class="roulette-section">
+            <div class="roulette-pointer pointer-top"></div>
+            <div id="roulette-viewport" class="roulette-viewport">
+              <div class="roulette-center-beam"></div>
+              <div id="roulette-strip" class="roulette-strip"></div>
+            </div>
+            <div class="roulette-pointer pointer-bottom"></div>
+            <div class="roulette-count-pill">1/1</div>
+          </div>
+
+          <div class="cache-parchment-body">
+            <div class="cache-open-zone">
+              <div id="cache-open-btn-wrap" class="cache-winged-btn-wrap">
+                <svg viewBox="0 0 44 36" class="wing-flourish wing-left" aria-hidden="true">
+                  <path d="M42 18 C32 8, 18 6, 6 13 C14 14, 20 18, 14 24 C22 26, 33 24, 42 18 Z" fill="#3a4248" stroke="#181c1f" stroke-width="1.8" />
+                </svg>
+                <button id="btn-spin-pack" type="button" class="dc-parchment-red-btn cache-open-btn">
+                  Open
+                </button>
+                <svg viewBox="0 0 44 36" class="wing-flourish wing-right" aria-hidden="true">
+                  <path d="M2 18 C12 8, 26 6, 38 13 C30 14, 24 18, 30 24 C22 26, 11 24, 2 18 Z" fill="#3a4248" stroke="#181c1f" stroke-width="1.8" />
+                </svg>
+              </div>
+
+              <div id="cache-opening-status" class="cache-opening-status hidden">
+                The pack is opening
+              </div>
+            </div>
+
+            <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+              <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+            </svg>
+
+            <div class="cache-chance-heading">
+              There is a chance to get the following heroes:
+            </div>
+
+            <div id="cache-drop-grid" class="cache-drop-grid"></div>
+
+            <button id="btn-open-all-packs" type="button" class="dc-blue-btn">
+              Open all packs
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONGRATULATIONS! CADEAU-ONTHULLING -->
+      <div id="congrats-modal-overlay" class="dc-modal-overlay congrats-z hidden" role="dialog" aria-modal="true" aria-labelledby="congrats-title">
+        <div class="dc-parchment-card congrats-card">
+          <div class="parchment-chest-crest">
+            <img src="assets/icon_shard_chest.png" alt="" class="parchment-chest-img" draggable="false" />
+          </div>
+
+          <h2 id="congrats-title" class="parchment-title">Congratulations!</h2>
+
+          <div class="gift-reveal-showcase">
+            <div class="gift-mythic-rays"></div>
+            <img src="assets/gift_ditto_bundle.png" alt="Pokémon 30th Anniversary Ditto Bundel" class="gift-bundle-img" draggable="false" />
+            <div class="ditto-shard-corner" title="Mythic Ditto Hero Shard">
+              <img src="assets/icon_ditto_shard.png" alt="" class="ditto-shard-mini" draggable="false" />
+            </div>
+          </div>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <p id="congrats-message" class="parchment-message congrats-text">
+            You've got the Secret Santa gift:<br />
+            <strong class="gift-highlight-name">Pokémon 30th Anniversary - Ditto Bundel</strong>
+          </p>
+
+          <div class="dc-parchment-bar">
+            <div class="pbar-cap pbar-cap-left"></div>
+            <div class="pbar-track">
+              <div id="congrats-bar-fill" class="pbar-fill" style="width: 0%;"></div>
+              <span id="congrats-bar-text" class="pbar-text">0/100</span>
+            </div>
+            <div class="pbar-cap pbar-cap-right"></div>
+          </div>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <button id="btn-congrats-ok" type="button" class="dc-parchment-red-btn">
+            OK
+          </button>
+        </div>
+      </div>
+
+      <!-- SECRET LEVEL 4000 UNLOCKED POP-UP -->
+      <div id="secret4000-modal-overlay" class="dc-modal-overlay congrats-z hidden" role="dialog" aria-modal="true" aria-labelledby="secret4000-title">
+        <div class="dc-parchment-card">
+          <div class="parchment-chest-crest">
+            <img src="assets/hero_tsasuke.jpg" alt="Boss Tasukete" class="secret-boss-badge-img" draggable="false" />
+          </div>
+
+          <h2 id="secret4000-title" class="parchment-title">Secret Level Unlocked!</h2>
+
+          <div class="secret-level-emblem">
+            <span class="secret-level-num">LEVEL 4000</span>
+          </div>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <p class="parchment-message">
+            Je hebt een <strong>geheim level</strong> unlocked!<br />
+            Denk je dat je sterk genoeg bent, <strong>Tasukete</strong>? Probeer <strong>Level 4000</strong> maar eens te verslaan!
+          </p>
+
+          <svg viewBox="0 0 260 16" class="parchment-divider-svg" aria-hidden="true">
+            <path d="M6 9 L96 8 L90 4 L106 8 L124 8 L130 2 L136 8 L154 8 L170 4 L164 8 L254 9 L164 10 L136 10 L130 13 L124 10 L96 10 Z" fill="#9a7239" />
+          </svg>
+
+          <button id="btn-start-secret4000" type="button" class="dc-parchment-red-btn">
+            Fight!
+          </button>
+        </div>
+      </div>
+
+      <!-- Onderste Dungeon Crusher hoekknoppen -->
+      <footer class="hud-bottom-corners" aria-hidden="true">
+        <div class="dc-corner-btn dc-corner-bl dc-red-slot">
+          <svg viewBox="0 0 32 32" class="corner-svg">
+            <path d="M22 6l4 4-11 11-4-4L22 6z" fill="#dcdde0" stroke="#231712" stroke-width="1.6" />
+            <path d="M9 17l6 6M10.5 21.5L7 25" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="dc-corner-btn dc-corner-br dc-red-slot">
+          <svg viewBox="0 0 32 32" class="corner-svg">
+            <circle cx="16" cy="16" r="10" fill="url(#goldGrad)" stroke="#2b1706" stroke-width="1.8" />
+            <circle cx="16" cy="16" r="7.2" fill="#231b18" />
+            <polygon points="16,9.5 18.4,16 16,22.5 13.6,16" fill="#e5392d" />
+            <polygon points="16,9.5 18.4,16 13.6,16" fill="#ffd97d" />
+          </svg>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

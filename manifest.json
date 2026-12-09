@@ -1,0 +1,9 @@
+{
+  "name": "Dungeon Crusher: Secret Santa Edition",
+  "short_name": "Dungeon Crusher",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0b0807",
+  "theme_color": "#1a120e"
+}
