@@ -4,7 +4,9 @@
   var TARGET_LEVEL = 38;
   var BOSS_LEVEL = 28;
   var SECRET_LEVEL = 4000;
-  var SECRET_BOSS_HP = 3000000; // 3.000.000 HP en slechts 1 punt schade per klik (onwinbaar!)
+  var SECRET_BOSS_HP = 3000000; // 3.000.000 HP en slechts 1 punt schade per klik
+  var SECRET_SAVE_KEY = "dungeon-crusher-level4000-hp";
+  var SECRET_SAVE_EVERY = 20; // Bewaar om de 20 tikken (en bij het verlaten van de pagina)
   var LEVEL_STEP = 3; // Verspringt telkens met 3 levels na 3 verslagen monsters
   var MONSTERS_PER_LEVEL = 3;
   var BOSS_MAX_HP = 10;
@@ -217,6 +219,30 @@
     osc.stop(t + 0.028);
   }
 
+  // Droevig aflopend deuntje voor de anticlimax na Level 4000
+  function sfxAnticlimax() {
+    var ac = ensureAudio();
+    if (!ac) return;
+    var t = ac.currentTime;
+    var notes = [392, 369.99, 349.23, 329.63];
+    for (var i = 0; i < notes.length; i++) {
+      var isLast = i === notes.length - 1;
+      var st = t + i * 0.3;
+      var len = isLast ? 0.9 : 0.26;
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(notes[i], st);
+      if (isLast) osc.frequency.linearRampToValueAtTime(notes[i] * 0.9, st + len);
+      g.gain.setValueAtTime(0.26, st);
+      g.gain.exponentialRampToValueAtTime(0.008, st + len);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(st);
+      osc.stop(st + len + 0.02);
+    }
+  }
+
   function sfxGiftFanfare() {
     var ac = ensureAudio();
     if (!ac) return;
@@ -377,6 +403,10 @@
 
   var secret4000Modal = document.getElementById("secret4000-modal-overlay");
   var btnStartSecret4000 = document.getElementById("btn-start-secret4000");
+
+  // Kunnen null zijn als de browser nog een oude index.html in de cache heeft
+  var victory4000Modal = document.getElementById("victory4000-modal-overlay");
+  var btnVictory4000Ok = document.getElementById("btn-victory4000-ok");
 
   var btnFullscreen = document.getElementById("btn-fullscreen");
   var btnSoundToggle = document.getElementById("btn-sound-toggle");
@@ -732,6 +762,61 @@
     secret4000Modal.classList.remove("hidden");
   }
 
+  // Voortgang van Level 4000. Zonder werkende opslag speelt alles gewoon door.
+  function loadSecretBossHp() {
+    try {
+      var raw = window.localStorage.getItem(SECRET_SAVE_KEY);
+      if (raw !== null && /^\d{1,7}$/.test(raw)) {
+        return Math.min(SECRET_BOSS_HP, parseInt(raw, 10));
+      }
+    } catch (err) {}
+    return SECRET_BOSS_HP;
+  }
+
+  function saveSecretBossHp() {
+    if (!state.inSecret4000) return;
+    try {
+      // Nooit hoger dan wat er al stond, zodat een tweede tabblad niets kan terugdraaien
+      window.localStorage.setItem(
+        SECRET_SAVE_KEY,
+        String(Math.min(state.enemyHp, loadSecretBossHp()))
+      );
+    } catch (err) {}
+  }
+
+  function defeatSecretBoss(now) {
+    state.finished = true;
+    saveSecretBossHp();
+
+    enemyHpFill.style.width = "0%";
+    enemyHpText.textContent = "0";
+    secret4000Banner.classList.add("hidden");
+    bossSplash.classList.add("hidden");
+
+    // Baas valt om en laat welgeteld 1 muntje vallen
+    triggerCorpseAnim(state.currentEnemy);
+    activeActor.classList.add("hidden");
+    sfxCoin();
+    spawnCoinsSparse(viewW * 0.48, viewH * 0.56, 1, now);
+
+    setTimeout(function () {
+      enemyHud.classList.add("hidden");
+      if (!victory4000Modal) {
+        closeVictory4000();
+        return;
+      }
+      sfxAnticlimax();
+      state.modalUnlockTime = performance.now() + 1500;
+      victory4000Modal.classList.remove("hidden");
+    }, 1400);
+  }
+
+  function closeVictory4000() {
+    if (victory4000Modal) victory4000Modal.classList.add("hidden");
+    secret4000Hint.textContent = "Tasukete is even naar buiten.";
+    secret4000Banner.classList.remove("hidden");
+  }
+
   function startSecretLevel4000() {
     level38Overlay.classList.add("hidden");
     cacheScreenOverlay.classList.add("hidden");
@@ -756,7 +841,8 @@
     state.currentEnemy = SECRET_BOSS_TASUKETE;
     state.queuedEnemy = null;
     state.enemyMaxHp = SECRET_BOSS_HP;
-    state.enemyHp = SECRET_BOSS_HP;
+    // Ga verder waar de speler stopte. Al verslagen? Dan rest er nog 1 tik.
+    state.enemyHp = Math.max(1, loadSecretBossHp());
     state.bossUnlockTime = performance.now() + 450;
 
     bossSplash.classList.remove("hidden");
@@ -984,15 +1070,22 @@
     spawnDamageNumber(actorCenterX, actorCenterY - 26, state.clickDamage, isBoss);
 
     if (state.inSecret4000) {
-      state.enemyHp = Math.max(1, state.enemyHp - 1);
+      state.enemyHp = Math.max(0, state.enemyHp - 1);
       state.secret4000Hits++;
       state.flinchProgress = 0;
       enemyHpText.textContent = formatNumberDots(state.enemyHp);
 
+      if (state.enemyHp <= 0) {
+        defeatSecretBoss(now);
+        return;
+      }
+      if (state.secret4000Hits % SECRET_SAVE_EVERY === 0) saveSecretBossHp();
+
       if (state.secret4000Hits >= 12) {
         secret4000Banner.classList.remove("hidden");
         secret4000Hint.textContent =
-          "Nog maar " + formatNumberDots(state.enemyHp) + " tikken te gaan...";
+          "Nog maar " + formatNumberDots(state.enemyHp) +
+          (state.enemyHp === 1 ? " tik te gaan..." : " tikken te gaan...");
       }
       return;
     }
@@ -1042,6 +1135,7 @@
       e.target.closest("#cache-screen-overlay") ||
       e.target.closest("#congrats-modal-overlay") ||
       e.target.closest("#secret4000-modal-overlay") ||
+      e.target.closest("#victory4000-modal-overlay") ||
       e.target.closest("#secret4000-banner")
     ) {
       return;
@@ -1062,6 +1156,23 @@
   btnStartSecret4000.addEventListener("click", function () {
     if (performance.now() < state.modalUnlockTime) return;
     startSecretLevel4000();
+  });
+
+  if (btnVictory4000Ok) {
+    btnVictory4000Ok.addEventListener("click", function () {
+      var now = performance.now();
+      if (now < state.modalUnlockTime) {
+        // Wie nog doorklikt (of een autoclicker) sluit de pop-up niet per ongeluk
+        state.modalUnlockTime = now + 700;
+        return;
+      }
+      closeVictory4000();
+    });
+  }
+
+  window.addEventListener("pagehide", saveSecretBossHp);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") saveSecretBossHp();
   });
 
   btnReopenGift.addEventListener("click", function () {
