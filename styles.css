@@ -605,6 +605,22 @@ body {
   z-index: 15;
 }
 
+/* Na de overwinning staan er twee knoppen onder de tekst */
+.secret4000-banner.is-victory {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 290px;
+}
+
+.secret4000-banner.is-victory span {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.secret4000-banner.is-victory .secret4000-gift-btn {
+  padding: 7px 10px;
+}
+
 .secret4000-gift-btn {
   padding: 3px 8px;
   background: linear-gradient(180deg, #ca8a04 0%, #854d0e 100%);

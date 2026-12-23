@@ -406,6 +406,7 @@
   // Kunnen null zijn als de browser nog een oude index.html in de cache heeft
   var victory4000Modal = document.getElementById("victory4000-modal-overlay");
   var btnVictory4000Ok = document.getElementById("btn-victory4000-ok");
+  var btnRestartGame = document.getElementById("btn-restart-game");
 
   var btnFullscreen = document.getElementById("btn-fullscreen");
   var btnSoundToggle = document.getElementById("btn-sound-toggle");
@@ -813,7 +814,28 @@
   function closeVictory4000() {
     if (victory4000Modal) victory4000Modal.classList.add("hidden");
     secret4000Hint.textContent = "Tasukete is even naar buiten.";
+    secret4000Banner.classList.add("is-victory");
+    if (btnRestartGame) btnRestartGame.classList.remove("hidden");
     secret4000Banner.classList.remove("hidden");
+  }
+
+  // Helemaal opnieuw vanaf level 0, met een baas die weer al zijn HP heeft
+  function restartGame() {
+    if (!state.inSecret4000 || !state.finished) return;
+
+    try {
+      window.localStorage.removeItem(SECRET_SAVE_KEY);
+    } catch (err) {}
+
+    btnRestartGame.classList.add("hidden");
+    secret4000Banner.classList.remove("is-victory");
+
+    state.finished = false;
+    state.secret4000Hits = 0;
+    state.totalSpawns = 0;
+    state.walkInProgress = 1;
+    state.flinchProgress = 1;
+    setupLevel(0, true);
   }
 
   function startSecretLevel4000() {
@@ -1168,6 +1190,8 @@
       closeVictory4000();
     });
   }
+
+  if (btnRestartGame) btnRestartGame.addEventListener("click", restartGame);
 
   window.addEventListener("pagehide", saveSecretBossHp);
   document.addEventListener("visibilitychange", function () {
