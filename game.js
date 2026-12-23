@@ -4,7 +4,7 @@
   var TARGET_LEVEL = 38;
   var BOSS_LEVEL = 28;
   var SECRET_LEVEL = 4000;
-  var SECRET_BOSS_HP = 3000000; // 3.000.000 HP en slechts 1 punt schade per klik
+  var SECRET_BOSS_HP = 3; // 3.000.000 HP en slechts 1 punt schade per klik
   var SECRET_SAVE_KEY = "dungeon-crusher-level4000-hp";
   var SECRET_SAVE_EVERY = 20; // Bewaar om de 20 tikken (en bij het verlaten van de pagina)
   var LEVEL_STEP = 3; // Verspringt telkens met 3 levels na 3 verslagen monsters
