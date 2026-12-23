@@ -39,8 +39,7 @@
     "assets/boss_tsasuke.png",
     "assets/icon_shard_chest.png",
     "assets/icon_shard_cluster.png",
-    "assets/gift_ditto_bundle.png",
-    "assets/icon_ditto_shard.png",
+    "assets/gift_wrapped.jpg",
     "assets/hero_paladin.jpg",
     "assets/hero_sorceress.jpg",
     "assets/hero_demon.jpg",
@@ -280,12 +279,12 @@
     { id: "demon",     name: "Balrog",          img: "assets/hero_demon.jpg",        rarity: "rarity-purple", qty: 50, contain: false },
     { id: "drow",      name: "Drow Master",     img: "assets/hero_drow.jpg",         rarity: "rarity-blue",   qty: 28, contain: false },
     { id: "tsasuke",   name: "Tasukete",        img: "assets/hero_tsasuke.jpg",      rarity: "rarity-purple", qty: 38, contain: false },
-    { id: "ditto30",   name: "Ditto 30th Gift", img: "assets/gift_ditto_bundle.png", rarity: "rarity-mythic", qty: 100, contain: true, isGift: true },
+    { id: "gift",      name: "Secret Santa Gift", img: "assets/gift_wrapped.jpg",    rarity: "rarity-mythic", qty: 100, contain: false, isGift: true },
     { id: "skeleton",  name: "Eyiolfr",         img: "assets/hero_skeleton.jpg",     rarity: "rarity-blue",   qty: 37, contain: false },
     { id: "goblin",    name: "Goblin King",     img: "assets/hero_goblin.jpg",       rarity: "rarity-blue",   qty: 23, contain: false },
     { id: "spider",    name: "Arachna",         img: "assets/hero_spider.jpg",       rarity: "rarity-blue",   qty: 19, contain: false },
     { id: "chest",     name: "Mimic",           img: "assets/hero_chest.jpg",        rarity: "rarity-gold",   qty: 40, contain: false },
-    { id: "shards",    name: "Hero Shards",     img: "assets/icon_ditto_shard.png",  rarity: "rarity-purple", qty: 30, contain: true }
+    { id: "shards",    name: "Hero Shards",     img: "assets/icon_shard_cluster.png", rarity: "rarity-purple", qty: 30, contain: true }
   ];
 
   var GIFT_DROP = DROP_POOL[6];
